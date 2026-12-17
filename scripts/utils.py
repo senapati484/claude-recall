@@ -24,6 +24,7 @@ import unicodedata
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
+from tempfile import gettempdir
 
 CONFIG_PATH = Path.home() / ".claude" / "claude-recall.json"
 DEBUG_LOG = Path.home() / ".claude" / "claude-recall-debug.log"
@@ -46,6 +47,11 @@ def debug_log(msg: str) -> None:
         pass
 
 
+def status_cache_path() -> Path:
+    """Return the shared statusLine cache path for this platform."""
+    return Path(gettempdir()) / "claude-recall-status.json"
+
+
 def write_status_cache(slug: str, session_count: int, is_new: bool = False) -> None:
     """Write recall status to a cache file that the statusLine wrapper reads.
 
@@ -54,7 +60,7 @@ def write_status_cache(slug: str, session_count: int, is_new: bool = False) -> N
     """
     try:
         import json as _json
-        cache_path = Path("/tmp/claude-recall-status.json")
+        cache_path = status_cache_path()
         cache_path.write_text(_json.dumps({
             "slug": slug,
             "sessions": session_count,

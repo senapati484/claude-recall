@@ -5,7 +5,7 @@ statusline_wrapper.py — claude-recall statusLine integration.
 Claude Code's statusLine runs a command and displays its stdout as the
 bottom status bar. This wrapper:
   1. Runs the existing upstream statusLine command (e.g. GSD's)
-  2. Reads /tmp/claude-recall-status.json (written by session_start.py)
+  2. Reads the recall cache from the system temp directory (written by session_start.py)
   3. Appends recall info to the output
 
 stdin: JSON from Claude Code (model, workspace, context_window, etc.)
@@ -17,7 +17,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-CACHE_PATH = Path("/tmp/claude-recall-status.json")
+from utils import status_cache_path
+
 UPSTREAM_CMD_PATH = Path.home() / ".claude" / "claude-recall-upstream-statusline.txt"
 
 
@@ -52,9 +53,10 @@ def run_upstream(stdin_data: str) -> str:
 def get_recall_status() -> str:
     """Read recall cache and return a short status string."""
     try:
-        if not CACHE_PATH.exists():
+        cache_path = status_cache_path()
+        if not cache_path.exists():
             return ""
-        data = json.loads(CACHE_PATH.read_text())
+        data = json.loads(cache_path.read_text())
         slug = data.get("slug", "")
         sessions = data.get("sessions", 0)
         is_new = data.get("is_new", False)
